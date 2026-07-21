@@ -269,3 +269,128 @@ Gerar Payroll Report em PDF e Excel exclusivamente de uma `attendanceweekversion
 ### Próximo módulo recomendado
 
 Entrega por email com destinatário configurável e histórico de tentativas.
+
+## 2026-07-21 — Manual Email Delivery
+
+### Decisão funcional
+
+- nenhum envio automático, agendado ou iniciado ao abrir a prévia;
+- envio exige ação explícita do utilizador e confirmação final;
+- modo local cria `.eml` privado e não contacta destinatários reais.
+
+### Backend
+
+- settings singleton para salão, contabilista, CCs e templates;
+- credenciais SMTP restritas a variáveis de ambiente;
+- adapters separados para preview local e SMTP;
+- preview protegido com PDF e Excel do relatório correto;
+- envio manual com `clientRequestId` idempotente;
+- collection `emaildeliveries` com snapshots, status e auditoria;
+- histórico de sucesso/falha sem exposição de secrets;
+- semana atualizada para `SENT` apenas após aceitação do provider;
+- semanas `SENT` podem ser reabertas por admin com motivo auditado.
+
+### Frontend
+
+- Settings ativa, editável por admin e somente leitura para manager;
+- defaults de destinatário, CC, assunto e mensagem;
+- painel lateral responsivo a partir do arquivo de Reports;
+- preview dos dois anexos com nome e tamanho;
+- fluxo `Review & confirm` seguido de `Confirm send`;
+- aviso inequívoco quando o provider é apenas local;
+- feedback de sucesso/falha e histórico de tentativas;
+- estados `SENT` refletidos na grade e no Review.
+
+### Verificação
+
+- `.eml` real de teste produzido com PDF e Excel anexados;
+- backend: build e 25 testes aprovados;
+- frontend: build e 9 testes aprovados;
+- npm audit: zero vulnerabilidades no backend e frontend;
+- npm audit: zero vulnerabilidades;
+- nenhum email externo, relatório real ou fechamento real disparado pelos testes.
+
+### Próximo módulo recomendado
+
+Preparação operacional para produção: recuperação de acesso, permissões finais, backups, deployment cloud, monitorização e material de treino.
+
+## 2026-07-21 — Planeamento da Fase 07: AWS EC2 Deployment
+
+### Decisões confirmadas
+
+- infraestrutura ficará na conta AWS e no cartão do próprio cliente;
+- responsável técnico recebe acesso individual, nunca credenciais root partilhadas;
+- região pretendida `eu-west-2` (London);
+- EC2 continua como plataforma de execução por familiaridade operacional;
+- endereço inicial será HTTPS padrão do CloudFront, sem compra de domínio;
+- frontend e backend usarão a mesma origem;
+- MongoDB permanece na EC2 sem porta pública;
+- EBS criptografado mantém dados e reports;
+- backups lógicos e ficheiros serão copiados para S3 privado;
+- envio ao contabilista continua manual;
+- budgets e alertas serão criados antes do go-live;
+- nenhum custo será prometido como permanentemente gratuito.
+
+### Documento criado
+
+- `PHASE_07_AWS_EC2_DEPLOYMENT.md`;
+- arquitetura CloudFront, Nginx, Node, MongoDB, EBS e S3;
+- regras IAM, MFA e propriedade da conta;
+- configuração de produção e organização do servidor;
+- backup, retenção e restore drill;
+- deployment reproduzível, smoke tests e rollback;
+- logs, monitorização, custos e security hardening;
+- domínio futuro, atalhos, runbook e handover;
+- critérios de aceite e pontos pendentes de confirmação.
+
+### Estado
+
+Somente documentação foi alterada. Nenhum recurso AWS foi criado e nenhuma configuração de produção foi aplicada.
+
+### Próximo passo
+
+Confirmar os 12 pontos de entrada da Fase 07 com o cliente e, depois, preparar localmente scripts/configurações de production, Nginx, PM2, backup e rollback antes de acessar a AWS.
+
+## 2026-07-21 — Fase 07: preparação operacional local
+
+### Código de produção
+
+- frontend production usa sempre `/api/v1`, sem risco de incorporar localhost;
+- backend recusa `FRONTEND_URL` sem HTTPS em production;
+- backend production permanece em loopback atrás do Nginx;
+- confiança de proxy limitada a `127.0.0.1`/`::1`;
+- readiness novo confirma conexão MongoDB antes de aprovar release.
+
+### Pacote `ops`
+
+- Nginx same-origin, security headers, cache por comportamento e origin secret;
+- PM2 com configuração versionada;
+- env da aplicação separado do env root-only de backup;
+- build de release somente a partir de commit limpo;
+- SHA-256 produzido e obrigatório no deploy;
+- deploy por releases/symlink com rollback automático;
+- rollback manual limitado a código;
+- backup MongoDB/reports para S3 com checksum;
+- restore drill isolado e guardado contra base de produção;
+- backup systemd diário;
+- validação de host/env e checklist CloudFront;
+- runbook operacional em `ops/README.md`.
+
+### Verificação
+
+- backend: build e 26 testes aprovados;
+- frontend: build e 9 testes aprovados;
+- bundle production não contém API localhost;
+- readiness passou contra o MongoDB local real;
+- regras de env production passaram;
+- scripts Bash e configuração PM2 validados;
+- guardas não destrutivas de release/deploy/restore aprovadas;
+- Nginx/systemd serão validados no Ubuntu da EC2, onde esses serviços existirão.
+
+### Estado externo
+
+Nenhuma conta ou recurso AWS foi criado, nenhum backup foi enviado e nenhum SMTP real foi acionado.
+
+### Próximo passo
+
+Recolher as decisões/credenciais do cliente e provisionar a base AWS sem dados reais: IAM, budget, EC2, EBS, S3, Security Group e CloudFront.

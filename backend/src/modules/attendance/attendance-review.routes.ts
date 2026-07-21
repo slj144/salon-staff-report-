@@ -112,8 +112,11 @@ export const attendanceReviewRoutes: FastifyPluginAsync = async (app) => {
     if (!parsed.success) return invalidInput(reply, parsed.error.flatten().fieldErrors);
     const actor = new Types.ObjectId(request.authenticatedUser.id);
     const reopenedAt = new Date();
+    const current = await AttendanceWeek.findOne({ _id: request.params.weekId, state: { $in: ['CLOSED', 'SENT'] } });
+    if (!current) return reply.code(409).send({ code: 'INVALID_WEEK_STATE', message: 'Only a closed or sent week can be reopened' });
+    const previousState = current.state;
     const updated = await AttendanceWeek.findOneAndUpdate(
-      { _id: request.params.weekId, state: 'CLOSED' },
+      { _id: request.params.weekId, state: previousState },
       {
         $set: {
           state: 'DRAFT',
@@ -129,8 +132,8 @@ export const attendanceReviewRoutes: FastifyPluginAsync = async (app) => {
       },
       { new: true },
     );
-    if (!updated) return reply.code(409).send({ code: 'INVALID_WEEK_STATE', message: 'Only a closed week can be reopened' });
-    await recordAuditEvent({ actorUserId: request.authenticatedUser.id, action: 'ATTENDANCE_WEEK_REOPENED', entityType: 'AttendanceWeek', entityId: updated.id, changes: { from: 'CLOSED', to: 'DRAFT', reason: parsed.data.reason, previousVersion: updated.closureVersion } });
+    if (!updated) return reply.code(409).send({ code: 'INVALID_WEEK_STATE', message: 'Week state changed. Refresh and try again.' });
+    await recordAuditEvent({ actorUserId: request.authenticatedUser.id, action: 'ATTENDANCE_WEEK_REOPENED', entityType: 'AttendanceWeek', entityId: updated.id, changes: { from: previousState, to: 'DRAFT', reason: parsed.data.reason, previousVersion: updated.closureVersion } });
     return { week: await serialiseWeek(updated) };
   });
 

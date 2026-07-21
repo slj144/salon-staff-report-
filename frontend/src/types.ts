@@ -125,3 +125,41 @@ export interface PayrollReport {
   generatedAt: string | null;
   createdAt: string;
 }
+
+export interface AppSettings {
+  salonName: string;
+  accountantEmail: string;
+  defaultCcEmails: string[];
+  emailSubjectTemplate: string;
+  emailBodyTemplate: string;
+  emailProvider: 'LOCAL_PREVIEW' | 'SMTP';
+  emailFrom: string;
+  updatedAt: string;
+}
+
+export interface EmailAttachmentSummary { filename: string; size: number; hash: string }
+export interface EmailPreview {
+  to: string;
+  cc: string[];
+  subject: string;
+  body: string;
+  from: string;
+  provider: 'LOCAL_PREVIEW' | 'SMTP';
+  attachments: EmailAttachmentSummary[];
+}
+
+export interface EmailDelivery {
+  id: string;
+  reportId: string;
+  to: string;
+  cc: string[];
+  subject: string;
+  attachments: EmailAttachmentSummary[];
+  provider: 'LOCAL_PREVIEW' | 'SMTP';
+  providerMessageId: string;
+  status: 'PENDING' | 'SENT' | 'FAILED';
+  errorMessage: string;
+  sentByName: string;
+  sentAt: string | null;
+  createdAt: string;
+}

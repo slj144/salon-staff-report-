@@ -10,12 +10,12 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-const navigation = [
+const navigation: Array<{ label: string; to: string; icon: typeof LayoutDashboard; disabled?: boolean; end?: boolean }> = [
   { label: 'Overview', to: '/', icon: LayoutDashboard, end: true },
   { label: 'Weekly attendance', to: '/attendance', icon: CalendarDays },
   { label: 'Staff', to: '/staff', icon: Users },
   { label: 'Reports', to: '/reports', icon: FileText },
-  { label: 'Settings', to: '/settings', icon: Settings, disabled: true },
+  { label: 'Settings', to: '/settings', icon: Settings },
 ];
 
 export function AppShell({ user, onLogout, children }: AppShellProps) {

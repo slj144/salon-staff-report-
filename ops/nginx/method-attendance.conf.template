@@ -1,0 +1,52 @@
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    root /var/www/method-attendance/current/frontend/dist;
+    index index.html;
+    client_max_body_size 64k;
+    server_tokens off;
+
+    if ($http_x_origin_verify != "${ORIGIN_VERIFY_SECRET}") {
+        return 403;
+    }
+
+    include /etc/nginx/snippets/method-attendance-security.conf;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_buffering off;
+        add_header Cache-Control "no-store" always;
+        include /etc/nginx/snippets/method-attendance-security.conf;
+    }
+
+    location /assets/ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        include /etc/nginx/snippets/method-attendance-security.conf;
+    }
+
+    location = /index.html {
+        expires -1;
+        add_header Cache-Control "no-store, no-cache, must-revalidate" always;
+        include /etc/nginx/snippets/method-attendance-security.conf;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+        expires -1;
+        add_header Cache-Control "no-store, no-cache, must-revalidate" always;
+        include /etc/nginx/snippets/method-attendance-security.conf;
+    }
+}

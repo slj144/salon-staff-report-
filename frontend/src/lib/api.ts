@@ -1,6 +1,6 @@
-import type { AttendanceStatus, AttendanceValidation, AttendanceWeek, AttendanceWeekVersion, AuthenticatedUser, PayrollReport, StaffInput, StaffMember } from '../types';
+import type { AppSettings, AttendanceStatus, AttendanceValidation, AttendanceWeek, AttendanceWeekVersion, AuthenticatedUser, EmailDelivery, EmailPreview, PayrollReport, StaffInput, StaffMember } from '../types';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:3000/api/v1';
+const API_URL = import.meta.env.PROD ? '/api/v1' : (import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:3000/api/v1');
 
 interface ApiErrorBody {
   code?: string;
@@ -108,6 +108,17 @@ export const attendanceReviewApi = {
 export const reportsApi = {
   list: () => request<{ reports: PayrollReport[]; total: number }>('/reports'),
   generate: (weekId: string) => request<{ report: PayrollReport; created: boolean }>(`/attendance-weeks/${weekId}/reports`, { method: 'POST' }),
+};
+
+export const settingsApi = {
+  get: () => request<{ settings: AppSettings }>('/settings'),
+  update: (input: Pick<AppSettings, 'salonName' | 'accountantEmail' | 'defaultCcEmails' | 'emailSubjectTemplate' | 'emailBodyTemplate'>) => request<{ settings: AppSettings }>('/settings', { method: 'PATCH', body: JSON.stringify(input) }),
+};
+
+export const emailApi = {
+  preview: (reportId: string) => request<{ preview: EmailPreview }>(`/reports/${reportId}/email-preview`),
+  deliveries: (reportId: string) => request<{ deliveries: EmailDelivery[] }>(`/reports/${reportId}/deliveries`),
+  send: (reportId: string, input: { clientRequestId: string; to: string; cc: string[]; subject: string; body: string }) => request<{ delivery: EmailDelivery; created: boolean }>(`/reports/${reportId}/send-email`, { method: 'POST', body: JSON.stringify(input) }),
 };
 
 export function reportDownloadUrl(reportId: string, format: 'pdf' | 'excel', inline = false): string {

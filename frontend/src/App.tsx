@@ -8,6 +8,7 @@ import { StaffPage } from './features/staff/StaffPage';
 import { WeeklyAttendancePage } from './features/attendance/WeeklyAttendancePage';
 import { AttendanceReviewPage } from './features/attendance/AttendanceReviewPage';
 import { ReportsPage } from './features/reports/ReportsPage';
+import { SettingsPage } from './features/settings/SettingsPage';
 import { authApi } from './lib/api';
 import type { AuthenticatedUser } from './types';
 
@@ -62,6 +63,7 @@ export default function App() {
         <Route path="/attendance" element={<WeeklyAttendancePage />} />
         <Route path="/attendance/:weekEnding/review" element={<AttendanceReviewPage />} />
         <Route path="/reports" element={<ReportsPage />} />
+        <Route path="/settings" element={<SettingsPage user={user} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

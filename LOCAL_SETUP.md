@@ -37,6 +37,14 @@ FRONTEND_URL=http://127.0.0.1:5173
 SESSION_TTL_HOURS=12
 COOKIE_SECURE=false
 REPORT_STORAGE_PATH=./storage/reports
+EMAIL_PROVIDER=log
+EMAIL_FROM=attendance@method.local
+EMAIL_STORAGE_PATH=./storage/emails
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=
+SMTP_PASSWORD=
 ```
 
 Instalar e iniciar:
@@ -50,6 +58,8 @@ npm run dev
 A API ficará disponível em `http://127.0.0.1:3000`.
 
 Relatórios PDF/Excel gerados localmente ficam em `backend/storage/reports`. Essa pasta é privada, criada automaticamente e ignorada pelo Git.
+
+Emails confirmados no ambiente local ficam em `backend/storage/emails` no formato `.eml`. Com `EMAIL_PROVIDER=log`, nenhum email real é enviado. O ficheiro pode ser aberto no Apple Mail, Outlook ou outro cliente compatível para conferir mensagem e anexos.
 
 Health check:
 
@@ -149,9 +159,14 @@ Parar a instância anterior com `Ctrl+C`. Evitar iniciar várias cópias do mesm
 - confirmar que a conta foi criada pelo `seed:admin`;
 - não executar o seed repetidamente com o mesmo email.
 
+### O email não chegou ao contabilista
+
+No ambiente local isso é esperado: `EMAIL_PROVIDER=log` apenas cria uma prévia `.eml`. O envio real será ativado em produção com `EMAIL_PROVIDER=smtp` e credenciais SMTP fornecidas de forma segura. Mesmo em produção, o envio só acontece após os dois cliques de revisão e confirmação.
+
 ## Segurança local
 
 - `.env` está ignorado pelo Git;
 - não reutilizar a password local em produção;
 - em produção, `COOKIE_SECURE=true` e HTTPS serão obrigatórios;
 - uma URI MongoDB Atlas nunca deve ser adicionada ao código ou documentação.
+- passwords SMTP nunca devem ser guardadas no MongoDB, frontend ou Git.

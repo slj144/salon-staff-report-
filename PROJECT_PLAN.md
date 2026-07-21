@@ -1,7 +1,7 @@
 # Method Staff Attendance — Plano completo do projeto
 
-**Status:** plano inicial para validação  
-**Versão:** 1.1  
+**Status:** implementação em curso — fases funcionais 01–06 concluídas; Fase 07 planeada
+**Versão:** 1.2
 **Idioma da aplicação:** inglês britânico (`en-GB`)  
 **Fuso horário:** `Europe/London`  
 **Semana operacional:** domingo a sábado
@@ -754,12 +754,27 @@ Respostas usarão códigos HTTP corretos, IDs de correlação e um formato consi
 
 **Saída:** produção estável e entrega formal.
 
+O plano operacional desta entrega foi detalhado em `PHASE_07_AWS_EC2_DEPLOYMENT.md`, com AWS EC2 na conta do cliente, CloudFront sem domínio próprio no lançamento, EBS, MongoDB local protegido, backups S3, IAM, monitorização, custos, rollback e runbook.
+
 ### Fase 6 — suporte
 
 - 30 dias de correção de bugs após aceite/go-live;
 - triagem por severidade;
 - correções de defeitos dentro do escopo;
 - melhorias ou novos requisitos tratados separadamente.
+
+### Mapeamento das fases executadas
+
+Durante a implementação, as entregas foram documentadas de forma mais granular:
+
+| Documento | Entrega | Estado |
+|---|---|---|
+| `PHASE_02_STAFF_MANAGEMENT.md` | Staff management | Concluída |
+| `PHASE_03_WEEKLY_ATTENDANCE.md` | Weekly attendance | Concluída |
+| `PHASE_04_REVIEW_AND_CLOSE.md` | Review, close, versions e reopen | Concluída |
+| `PHASE_05_PAYROLL_REPORTS.md` | PDF, Excel e arquivo | Concluída |
+| `PHASE_06_EMAIL_DELIVERY.md` | Envio manual e histórico | Concluída |
+| `PHASE_07_AWS_EC2_DEPLOYMENT.md` | Produção AWS EC2 | Planeada |
 
 ## 14. Estimativa inicial
 

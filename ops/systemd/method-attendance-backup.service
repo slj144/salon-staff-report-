@@ -1,0 +1,20 @@
+[Unit]
+Description=Method Attendance encrypted production backup to S3
+After=network-online.target mongod.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/var/www/method-attendance/current/ops/scripts/backup-production.sh
+Environment=METHOD_BACKUP_ENV_FILE=/etc/method-attendance/backup.env
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadOnlyPaths=/etc/method-attendance/backup.env
+ReadOnlyPaths=/var/lib/method-attendance/reports
+
+[Install]
+WantedBy=multi-user.target

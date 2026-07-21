@@ -12,7 +12,11 @@ Node.js, Fastify, TypeScript and MongoDB backend for Method Staff Attendance.
 
 The API listens on `http://127.0.0.1:3000` by default. The browser session is an opaque random token; only its SHA-256 hash is stored in MongoDB and the raw token is held in an `httpOnly` cookie.
 
-Implemented modules: secure session authentication, staff management, weekly attendance, automatic calculations, review/close, immutable weekly versions, PDF/Excel payroll reports and audit events.
+Implemented modules: secure session authentication, staff management, weekly attendance, automatic calculations, review/close, immutable weekly versions, PDF/Excel payroll reports, manual email delivery and audit events.
+
+Local email delivery uses `EMAIL_PROVIDER=log`: a final user confirmation creates a private `.eml` file in `storage/emails` instead of contacting an external recipient. Production can use the SMTP adapter through protected environment variables.
+
+Production exposes `/api/v1/health` for process liveness and `/api/v1/ready` for MongoDB-aware release/readiness checks. The EC2 configuration keeps Fastify on loopback behind Nginx.
 
 ## Commands
 
