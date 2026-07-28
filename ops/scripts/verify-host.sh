@@ -33,10 +33,10 @@ else
   failure_count=$((failure_count + 1))
 fi
 
-if [[ -r "$backup_env_file" ]]; then
-  echo "OK   backup env     $backup_env_file is readable"
+if [[ -e "$backup_env_file" ]]; then
+  echo "OK   backup env     $backup_env_file is present (root-only readability is expected)"
 else
-  echo "FAIL backup env     $backup_env_file is not readable"
+  echo "FAIL backup env     $backup_env_file is missing"
   failure_count=$((failure_count + 1))
 fi
 

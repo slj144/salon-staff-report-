@@ -25,3 +25,4 @@ Production exposes `/api/v1/health` for process liveness and `/api/v1/ready` for
 - `npm run typecheck` — strict type check
 - `npm test` — unit tests
 - `npm run seed:admin` — one-time administrator creation
+- `npm run seed:admin:production` — one-time administrator creation from the compiled production release

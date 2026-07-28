@@ -1,6 +1,8 @@
 # Method Attendance — Production Operations
 
-This directory prepares the EC2 deployment described in `PHASE_07_AWS_EC2_DEPLOYMENT.md`. The files are templates and scripts; adding them does not create AWS resources or change a server.
+This directory contains the EC2 deployment configuration described in `PHASE_07_AWS_EC2_DEPLOYMENT.md`. The first production server was provisioned on 27 July 2026. The files remain reusable for future releases and disaster recovery.
+
+For the exact current state and ordered continuation plan, start with `../NEXT_STEPS_PRODUCTION_HANDOFF.md`.
 
 ## Contents
 
@@ -11,9 +13,27 @@ This directory prepares the EC2 deployment described in `PHASE_07_AWS_EC2_DEPLOY
 - `systemd/` — daily backup service/timer;
 - `scripts/` — release build, deploy, rollback, readiness, backup and restore drill.
 
+## Current deployment state
+
+- Region: London (`eu-west-2`).
+- EC2: Ubuntu 24.04 LTS, `t3.small`, encrypted 30 GiB `gp3`.
+- Runtime: Node.js 24.18.0, npm 11.16.0, PM2 7.0.3, AWS CLI v2 and Nginx.
+- Database: MongoDB 8.0.28, authenticated and bound to localhost.
+- Remote administration: AWS Systems Manager Session Manager and SSH fallback.
+- Application: installed under `/var/www/method-attendance` with versioned releases and a `current` symlink.
+- Persistent report and email-preview data: `/var/lib/method-attendance`.
+- Service: `method-attendance-api` managed by PM2 and configured to start after reboot.
+- Origin protection: direct requests are denied unless the CloudFront origin verification header is present.
+
+The server contains no real staff data and no production administrator account yet. Elastic IP, CloudFront HTTPS, the final public URL, real SMTP credentials, automated backups and billing alerts remain pending.
+
+### MongoDB kernel compatibility
+
+MongoDB 8.0.28 currently refuses to start on Linux kernels 6.19 and newer. The instance therefore boots the installed AWS kernel `6.17.0-1017-aws`, pinned through GRUB, while `7.0.0-1009-aws` remains installed but is not selected. Revalidate this restriction before changing the boot kernel or upgrading MongoDB.
+
 ## Required host software
 
-- Node.js 22 and npm;
+- Node.js 22 or newer and npm (the first deployment uses Node.js 24.18.0);
 - Nginx and `gettext-base`;
 - PM2;
 - MongoDB server and MongoDB Database Tools;
@@ -137,3 +157,16 @@ It verifies the downloaded checksum before using `mongorestore`. Deleting the is
 - rollback to a prior application release passes;
 - SMTP test uses a controlled recipient and still requires final user confirmation;
 - desktop/mobile UAT is signed off.
+
+## Create the first administrator
+
+After deploying a release and loading `ADMIN_NAME`, `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` through a protected administrative shell, run from the backend
+directory:
+
+```bash
+npm run seed:admin:production
+```
+
+The production command executes the compiled seed and does not require `tsx` or
+other development dependencies on the host.

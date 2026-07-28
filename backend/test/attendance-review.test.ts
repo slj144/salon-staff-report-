@@ -12,7 +12,7 @@ const statuses = [
 function record(codes: Array<string | null>) {
   return {
     _id: new Types.ObjectId(), staffMemberId: new Types.ObjectId(), staffNameSnapshot: 'Alex Morgan', roleTitleSnapshot: 'Stylist', paymentTypeSnapshot: 'PAYE' as const, isTemporaryAddition: false, weeklyComment: '',
-    days: codes.map((statusCode, index) => ({ _id: new Types.ObjectId(), date: `2026-07-${String(19 + index).padStart(2, '0')}`, statusCode, comment: '', lateMinutes: null, updatedBy: null, updatedAt: null })),
+    days: codes.map((statusCode, index) => ({ _id: new Types.ObjectId(), date: `2026-07-${String(19 + index).padStart(2, '0')}`, statusCode, comment: '', lateMinutes: null as number | null, updatedBy: null, updatedAt: null })),
   };
 }
 

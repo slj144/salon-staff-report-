@@ -394,3 +394,42 @@ Nenhuma conta ou recurso AWS foi criado, nenhum backup foi enviado e nenhum SMTP
 ### Próximo passo
 
 Recolher as decisões/credenciais do cliente e provisionar a base AWS sem dados reais: IAM, budget, EC2, EBS, S3, Security Group e CloudFront.
+
+## 2026-07-27 — Início do provisionamento AWS
+
+### Estado
+
+- cliente disponibilizou um utilizador AWS;
+- nenhum secret foi solicitado ou registado;
+- nenhum recurso com cobrança foi criado;
+- checklist vivo criado em `AWS_EC2_PROVISIONING_CHECKLIST.md`;
+- primeira etapa limitada a IAM/MFA, plano da conta, créditos, região e budget.
+
+### Próximo gate
+
+Somente lançar EC2 depois de confirmar acesso não-root, MFA, permissões, `eu-west-2`, plano Free/Paid, créditos e limite mensal aprovado.
+
+### Revisão do primeiro ecrã EC2
+
+- assistente de lançamento confirmado;
+- região incorreta identificada como Stockholm (`eu-north-1`);
+- AMI inválida identificada antes de criar recursos;
+- utilizador orientado a não executar a instância;
+- próximo ajuste será London (`eu-west-2`), Ubuntu oficial, `t3.small` e key pair própria.
+
+## 27/07/2026 — Primeiro servidor de produção provisionado
+
+- instância EC2 criada na região London (`eu-west-2`);
+- Ubuntu Server 24.04 LTS e tipo `t3.small`;
+- disco raiz `gp3` de 30 GiB com criptografia;
+- acesso administrativo validado por SSH e AWS Systems Manager Session Manager;
+- Node.js 24.18.0, npm 11.16.0, PM2 7.0.3 e Nginx instalados;
+- MongoDB 8.0.28 instalado com autenticação e escuta somente em `localhost`;
+- kernel fixado em `6.17.0-1017-aws` por compatibilidade com o MongoDB;
+- swap de 2 GiB configurada;
+- primeiro release da aplicação implantado em `/var/www/method-attendance`;
+- API mantida pelo PM2 e configurada para iniciar automaticamente;
+- frontend e API publicados internamente pelo Nginx;
+- acesso direto ao origin protegido por cabeçalho secreto;
+- dados reais, usuário administrativo definitivo e envio real de e-mail ainda não configurados;
+- próximos passos: Elastic IP, CloudFront com HTTPS, URL final, credenciais administrativas, SMTP, backup externo e alertas de custo.

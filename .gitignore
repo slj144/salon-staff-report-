@@ -8,3 +8,4 @@ coverage/
 *.log
 backend/storage/
 artifacts/
+ops/ssh-config.*

@@ -43,6 +43,8 @@ release_dir="$releases_root/$release_id"
 mkdir -p "$releases_root"
 mkdir "$release_dir"
 tar -xzf "$archive" -C "$release_dir"
+# Nginx runs as a separate user and must be able to traverse the release root.
+chmod 0755 "$release_dir"
 
 [[ -f "$release_dir/backend/dist/server.js" ]] || { echo "Backend build is missing from release." >&2; exit 1; }
 [[ -f "$release_dir/frontend/dist/index.html" ]] || { echo "Frontend build is missing from release." >&2; exit 1; }

@@ -1,10 +1,12 @@
 # Fase 07 — AWS EC2 Deployment & Production Readiness
 
-**Status:** em desenvolvimento — preparação local concluída; recursos AWS ainda não criados
+> **Continuidade:** para retomar o deploy em outra conversa, use primeiro `NEXT_STEPS_PRODUCTION_HANDOFF.md`.
+
+**Status:** em execução — servidor EC2 provisionado e aplicação instalada; publicação HTTPS e operação final pendentes
 **Data da decisão:** 21/07/2026
 **Região pretendida:** AWS Europe (London), `eu-west-2`
 **Ambiente:** produção
-**Dependências:** fases 01–06 concluídas, dados reais e credenciais do fornecedor de email
+**Dependências:** fases 01–06 concluídas; dados reais, credenciais do administrador e do fornecedor de email ainda não recebidos
 **Objetivo:** publicar o sistema com segurança na conta AWS do cliente, sem exigir domínio próprio no lançamento e mantendo um caminho simples para adicioná-lo futuramente.
 
 ## 1. Decisões confirmadas
@@ -79,7 +81,7 @@ EC2 — eu-west-2
   |     +-- React static build
   |     +-- /api/* -> Fastify :3000
   |
-  +-- Node.js 22 + Fastify + PM2
+  +-- Node.js 22+ + Fastify + PM2
   +-- MongoDB bound to 127.0.0.1
   +-- encrypted EBS data volume
   |     +-- MongoDB data
@@ -174,6 +176,30 @@ DataClassification=personal-attendance
 ```
 
 Nenhum tamanho será tratado como gratuito por definição. A escolha final será baseada no preço visível na conta do cliente e na região de Londres.
+
+### Implementação realizada em 27/07/2026
+
+O primeiro servidor de produção foi preparado com:
+
+- região `eu-west-2` — Londres;
+- Ubuntu Server 24.04 LTS;
+- instância `t3.small`;
+- volume raiz `gp3` de 30 GiB, criptografado;
+- Node.js 24.18.0, npm 11.16.0, PM2 7.0.3 e AWS CLI v2;
+- Nginx como proxy reverso;
+- MongoDB 8.0.28 com autenticação e acesso restrito ao `localhost`;
+- AWS Systems Manager Session Manager e SSH como opções de administração;
+- swap de 2 GiB;
+- aplicação instalada em releases versionadas dentro de `/var/www/method-attendance`;
+- dados persistentes mantidos em `/var/lib/method-attendance`;
+- PM2 configurado para iniciar a API após reinicializações;
+- Nginx protegido por um cabeçalho secreto de origem, preparando o uso do CloudFront.
+
+Durante a instalação foi identificada uma incompatibilidade conhecida entre a versão instalada do MongoDB e kernels Linux 6.19 ou superiores. O servidor possuía também o kernel compatível `6.17.0-1017-aws`; por isso, o GRUB foi configurado para iniciar explicitamente com essa versão. O MongoDB e os demais serviços foram validados após a reinicialização.
+
+Para este primeiro deploy, ainda sem dados reais, foi utilizado um único volume raiz criptografado de 30 GiB. Essa decisão mantém a infraestrutura simples e econômica. A necessidade de separar os dados em outro volume deverá ser reavaliada antes de crescimento relevante da base ou de uma mudança de estratégia de recuperação.
+
+Continuam pendentes as tarefas que dependem da configuração pública e das informações do cliente: Elastic IP, CloudFront/HTTPS, URL final, conta administrativa definitiva, SMTP, backup externo e alertas de custo.
 
 ## 6. Organização no servidor
 
