@@ -56,7 +56,8 @@ fi
 
 mkdir -p "$artifact_dir"
 archive="$artifact_dir/method-attendance-$release_id.tar.gz"
-tar -czf "$archive" -C "$temporary_root" .
+# Prevent macOS metadata such as com.apple.provenance from entering Linux releases.
+COPYFILE_DISABLE=1 tar -czf "$archive" -C "$temporary_root" .
 (
   cd "$artifact_dir"
   hash_file "$(basename "$archive")" > "$(basename "$archive").sha256"

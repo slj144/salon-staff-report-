@@ -68,6 +68,8 @@ Esses valores precisam ser substituídos antes do uso real.
 - AWS CLI v2 instalado e a instance role confirmada;
 - role da instância sem permissões administrativas para criar/listar EC2,
   CloudFront ou S3, como esperado para o acesso atual.
+- release `40ddb81` implantado com checksum, dependências de produção, readiness
+  e PM2 save; release anterior mantido para rollback.
 
 ## 2. Alertas importantes
 
@@ -526,7 +528,7 @@ Se a validação falhar, usar rollback em vez de corrigir diretamente arquivos a
 - [ ] CloudFront e HTTPS funcionando
 - [ ] Origem protegida
 - [ ] URL final aplicada ao backend
-- [ ] PM2 salvo e reinício testado
+- [x] PM2 salvo e reinício testado
 - [ ] Primeiro administrador criado com segurança
 - [ ] SMTP configurado
 - [ ] Envio manual testado
