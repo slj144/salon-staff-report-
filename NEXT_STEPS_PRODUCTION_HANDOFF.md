@@ -123,6 +123,19 @@ O envio ao contador é manual: o usuário revisa o relatório e clica para envia
 - O tráfego externo deve entrar pelo Nginx/CloudFront.
 - Para administração remota, preferir SSM. SSH é fallback.
 
+### 2.6 Exceção temporária do audit do frontend
+
+Em 28/07/2026, `npm audit --omit=dev` ainda reporta o advisory
+`GHSA-qwww-vcr4-c8h2` através de `react-router-dom@7.18.1`. O advisory afeta o
+modo RSC/Server Actions. Este frontend é um SPA estático compilado pelo Vite e
+não usa RSC, SSR nem actions do React Router, portanto o caminho vulnerável não
+é executado nesta arquitetura.
+
+Não existe atualmente uma versão estável publicada fora da faixa indicada pelo
+advisory. Manter a versão `7.18.1`, não reduzir para versões antigas com alertas
+aplicáveis ao navegador e rever a exceção assim que houver uma correção estável.
+O backend deve permanecer com `npm audit --omit=dev` sem vulnerabilidades.
+
 ## 3. Informações ainda necessárias
 
 Obter do cliente ou definir antes do go-live:
