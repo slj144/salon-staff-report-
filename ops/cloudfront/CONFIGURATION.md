@@ -2,6 +2,26 @@
 
 This checklist is applied in the client's AWS account. It contains no account ids or secrets.
 
+## Applied state — 28 July 2026
+
+- Public URL: `https://d132v9yqr6w7bb.cloudfront.net`.
+- AWS default TLS certificate; no custom domain in this launch.
+- Default root object: `index.html`.
+- Viewer HTTP is redirected to HTTPS.
+- Custom origin uses HTTP port 80 and the secret `X-Origin-Verify` header.
+- `/api/*`: all required HTTP methods, `CachingDisabled`, `AllViewer`.
+- `/assets/*`: GET/HEAD/OPTIONS, `CachingOptimized`, no origin request policy.
+- Default behaviour: caching disabled and SPA fallback provided by Nginx.
+- Included security protections enabled; initial rate limiting set to 300
+  requests per IP per five-minute period.
+- EC2 inbound port 80 restricted to
+  `com.amazonaws.global.cloudfront.origin-facing`.
+- Direct HTTP access to the Elastic IP is blocked.
+- Frontend, login route, API health and readiness passed after a controlled
+  instance reboot.
+- Official Method favicon, Apple touch icon, application manifest and
+  192/512 icons published and validated through the distribution.
+
 ## Distribution
 
 - Origin: EC2 stable public DNS/IP for the initial restricted-origin design, or the approved VPC Origin.

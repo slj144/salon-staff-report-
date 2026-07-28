@@ -3,7 +3,7 @@
 **Atualizado em:** 28/07/2026
 **Projeto:** Method Staff Attendance
 **Região AWS:** Europe (London), `eu-west-2`
-**Estado:** EC2 criada e preparada; aplicação instalada; publicação definitiva e operação ainda pendentes
+**Estado:** aplicação publicada por HTTPS e administrador inicial validado; SMTP, custos e UAT ainda pendentes
 
 ## Objetivo deste documento
 
@@ -34,7 +34,7 @@ Não recriar a instância EC2 e não reinstalar todo o servidor. A infraestrutur
 | Sistema | Ubuntu 24.04.4 LTS |
 | Tipo | `t3.small`, 2 vCPU e 2 GiB RAM |
 | Disco | 30 GiB `gp3`, criptografado |
-| IP público | ainda dinâmico; manter o valor atual fora do repositório |
+| IP público | Elastic IP associado; manter o valor fora do repositório |
 | Acesso principal | AWS Systems Manager Session Manager |
 | Acesso alternativo | SSH com alias local `salon-prod` |
 | IAM profile | `method-attendance-ec2-role` |
@@ -50,12 +50,13 @@ Não recriar a instância EC2 e não reinstalar todo o servidor. A infraestrutur
 | Processo PM2 | `method-attendance-api` |
 | Ambiente do backend | `/etc/method-attendance/backend.env` |
 
-O backend está preparado com valores temporários:
+O backend está publicado com:
 
-- `FRONTEND_URL=pending.invalid`;
+- `FRONTEND_URL=https://d132v9yqr6w7bb.cloudfront.net`;
 - `EMAIL_PROVIDER=log`.
 
-Esses valores precisam ser substituídos antes do uso real.
+O `FRONTEND_URL` é definitivo para o lançamento sem domínio. O provedor de
+email ainda precisa ser substituído antes do envio real.
 
 ### Revalidação de 28/07/2026
 
@@ -70,6 +71,24 @@ Esses valores precisam ser substituídos antes do uso real.
   CloudFront ou S3, como esperado para o acesso atual.
 - release `40ddb81` implantado com checksum, dependências de produção, readiness
   e PM2 save; release anterior mantido para rollback.
+- Elastic IP associado e SSH revalidado pelo endereço estável;
+- CloudFront publicado no plano Free pelo endereço
+  `https://d132v9yqr6w7bb.cloudfront.net`, usando o certificado padrão AWS;
+- origem configurada por HTTP na porta 80 com o header secreto
+  `X-Origin-Verify`, sem registrar o valor neste documento;
+- comportamentos `/api/*`, `/assets/*` e default configurados, com API sem
+  cache e assets versionados com cache otimizado;
+- Security Group da porta 80 restrito à managed prefix list
+  `com.amazonaws.global.cloudfront.origin-facing`;
+- acesso HTTP direto ao Elastic IP bloqueado;
+- primeiro administrador criado por shell protegido e login validado, sem
+  registrar identidade ou senha;
+- reboot controlado em 28/07/2026: Nginx, MongoDB e PM2 iniciaram
+  automaticamente; frontend retornou 200 e health/readiness retornaram
+  `ok`/`ready`.
+- release `de6a5b0` implantada em 28/07/2026 com o monograma oficial da Method
+  como favicon, ícone Apple e ícones de aplicativo 192/512; página, manifesto,
+  ícones e API foram revalidados pelo CloudFront com resposta 200.
 
 ## 2. Alertas importantes
 
@@ -146,12 +165,9 @@ O backend deve permanecer com `npm audit --omit=dev` sem vulnerabilidades.
 
 Obter do cliente ou definir antes do go-live:
 
-- nome e email do primeiro administrador;
-- senha temporária forte do primeiro administrador;
 - email do contador;
 - conta/remetente usado para envio;
 - provedor SMTP e credenciais;
-- URL final entregue ao cliente;
 - lista final de funcionários;
 - confirmação dos códigos de presença;
 - política de retenção de relatórios e backups, somente na futura fase de backup.
@@ -212,7 +228,13 @@ O Free Tier ou créditos não devem ser tratados como garantia de custo zero.
 
 ### Etapa 3 — Reservar um Elastic IP
 
-O IP público atual pode mudar após stop/start. Antes de configurar origem, URL ou atalhos:
+**Concluída em 28/07/2026.** O Elastic IP foi alocado, identificado com tags,
+associado à instância e validado por SSH. O valor não deve ser copiado para o
+repositório.
+
+Antes da associação, o IP público dinâmico poderia mudar após stop/start. O
+Elastic IP agora associado permanece estável enquanto continuar alocado à
+conta e ligado à instância. O procedimento executado foi:
 
 1. abrir EC2 → Elastic IPs;
 2. alocar um Elastic IP em `eu-west-2`;
@@ -292,6 +314,24 @@ Registrar a data e o resultado no checklist. Um backup só é considerado confi�
 
 ### Etapa 6 — Configurar CloudFront e HTTPS
 
+**Concluída em 28/07/2026.** A distribuição usa o endereço
+`https://d132v9yqr6w7bb.cloudfront.net`, certificado padrão AWS, default root
+object `index.html`, redirecionamento HTTP para HTTPS e origem EC2 por HTTP/80.
+O plano exibido no console é Free; isso não elimina possíveis custos de EC2,
+EBS, IPv4 e transferência fora das franquias.
+
+Configuração aplicada:
+
+- `/api/*`: todos os métodos necessários, `CachingDisabled` e `AllViewer`;
+- `/assets/*`: GET/HEAD/OPTIONS, `CachingOptimized` e nenhuma origin request
+  policy;
+- default: sem cache, SPA atendida pelo fallback do Nginx;
+- proteções incluídas habilitadas e rate limiting inicial em 300 requisições
+  por IP a cada cinco minutos;
+- header `X-Origin-Verify` configurado sem expor o valor;
+- porta 80 da EC2 restrita à managed prefix list oficial do CloudFront;
+- acesso direto à origem bloqueado e acesso público validado por HTTPS.
+
 Seguir `ops/cloudfront/CONFIGURATION.md`.
 
 Configuração planejada:
@@ -314,6 +354,16 @@ Depois de validar a distribuição:
 Quando houver domínio próprio, usar Route 53/DNS e ACM, sem mudar a arquitetura da aplicação.
 
 ### Etapa 7 — Finalizar o ambiente de produção
+
+**Concluída em 28/07/2026.** O `FRONTEND_URL` recebeu a URL CloudFront, o PM2
+foi reiniciado com o ambiente atualizado e salvo. Health, readiness, página
+inicial e rota de login foram validados depois de um reboot completo.
+
+Durante a validação, a pasta da release ativa estava com modo `0700`, impedindo
+o usuário `www-data` do Nginx de atravessar o caminho. O modo foi corrigido para
+`0755`. O script versionado `ops/scripts/deploy-release.sh` já aplica
+explicitamente `chmod 0755 "$release_dir"`; releases futuras devem usar esse
+script para evitar regressão.
 
 Editar com segurança:
 
@@ -364,6 +414,10 @@ curl -fsS http://127.0.0.1/api/v1/ready
 O readiness deve retornar status `ready`.
 
 ### Etapa 8 — Criar o primeiro administrador
+
+**Concluída em 28/07/2026.** A conta foi criada com o seed compilado usando um
+shell temporário que ocultou e confirmou a senha. O login por CloudFront foi
+validado. Nome, email e senha não são registrados neste documento.
 
 No release de produção, usar o seed JavaScript já compilado:
 
@@ -530,12 +584,12 @@ Se a validação falhar, usar rollback em vez de corrigir diretamente arquivos a
 
 - [x] Estado atual do host revalidado em 28/07/2026
 - [ ] Alertas de custos configurados
-- [ ] Elastic IP associado
-- [ ] CloudFront e HTTPS funcionando
-- [ ] Origem protegida
-- [ ] URL final aplicada ao backend
+- [x] Elastic IP associado
+- [x] CloudFront e HTTPS funcionando
+- [x] Origem protegida
+- [x] URL final aplicada ao backend
 - [x] PM2 salvo e reinício testado
-- [ ] Primeiro administrador criado com segurança
+- [x] Primeiro administrador criado com segurança
 - [ ] SMTP configurado
 - [ ] Envio manual testado
 - [ ] UAT desktop/tablet/mobile concluído
@@ -555,4 +609,4 @@ Se a validação falhar, usar rollback em vez de corrigir diretamente arquivos a
 
 Copie esta mensagem para o próximo agente:
 
-> Continue o deploy do projeto Method Staff Attendance a partir do arquivo `NEXT_STEPS_PRODUCTION_HANDOFF.md`. Leia também `PHASE_07_AWS_EC2_DEPLOYMENT.md`, `AWS_EC2_PROVISIONING_CHECKLIST.md` e `ops/README.md`. Não recrie a EC2 e não reinstale o servidor. Trabalhe uma tarefa por vez, confirme o resultado antes de avançar, não exponha segredos e atualize a documentação após cada etapa concluída. O primeiro passo é revalidar o estado atual do host e depois seguir a ordem descrita no handoff.
+> Continue o deploy do projeto Method Staff Attendance a partir do arquivo `NEXT_STEPS_PRODUCTION_HANDOFF.md`. Leia também `PHASE_07_AWS_EC2_DEPLOYMENT.md`, `AWS_EC2_PROVISIONING_CHECKLIST.md` e `ops/README.md`. Não recrie a EC2, o Elastic IP ou a distribuição CloudFront e não reinstale o servidor. HTTPS, proteção da origem, ambiente final, reboot e primeiro administrador já foram validados em 28/07/2026. Trabalhe uma tarefa por vez, não exponha segredos e mantenha backup na fase futura do cliente. Retome pelos alertas de custos e pela configuração SMTP, seguidos de UAT.

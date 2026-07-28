@@ -2,11 +2,11 @@
 
 > **Continuidade:** para retomar o deploy em outra conversa, use primeiro `NEXT_STEPS_PRODUCTION_HANDOFF.md`.
 
-**Status:** em execução — servidor EC2 provisionado e aplicação instalada; publicação HTTPS e operação final pendentes
+**Status:** em execução — publicação HTTPS, proteção da origem e administrador concluídos; SMTP, custos e UAT pendentes
 **Data da decisão:** 21/07/2026
 **Região pretendida:** AWS Europe (London), `eu-west-2`
 **Ambiente:** produção
-**Dependências:** fases 01–06 concluídas; dados reais, credenciais do administrador e do fornecedor de email ainda não recebidos
+**Dependências:** fases 01–06 concluídas; dados reais e credenciais do fornecedor de email ainda não recebidos
 **Objetivo:** publicar o sistema com segurança na conta AWS do cliente, sem exigir domínio próprio no lançamento e mantendo um caminho simples para adicioná-lo futuramente.
 
 > **Decisão posterior — 28/07/2026:** backup S3, timer e restore drill foram
@@ -145,7 +145,13 @@ Camadas adicionais:
 - Elastic IP usado apenas se necessário para estabilidade da origem;
 - futura migração para CloudFront VPC Origin poderá remover totalmente a origem da internet.
 
-**Risco aceite no lançamento sem domínio:** o browser comunica com CloudFront usando HTTPS, mas uma origem pública simples pode usar HTTP restrito entre CloudFront e Nginx. Antes do go-live será feita uma decisão explícita entre:
+**Decisão aplicada em 28/07/2026:** o browser comunica com CloudFront usando
+HTTPS. A origem inicial usa HTTP na porta 80, restrito pela managed prefix list
+oficial do CloudFront e por um header secreto validado no Nginx. O acesso HTTP
+direto ao Elastic IP foi testado e está bloqueado.
+
+Uma evolução futura poderá substituir essa origem pública restrita por VPC
+Origin privada quando custo e operação de egress forem aprovados:
 
 1. origem pública restrita, mais simples e económica; ou
 2. VPC Origin privada, com melhor isolamento e maior configuração de rede/egress.
@@ -205,7 +211,26 @@ Durante a instalação foi identificada uma incompatibilidade conhecida entre a 
 
 Para este primeiro deploy, ainda sem dados reais, foi utilizado um único volume raiz criptografado de 30 GiB. Essa decisão mantém a infraestrutura simples e econômica. A necessidade de separar os dados em outro volume deverá ser reavaliada antes de crescimento relevante da base ou de uma mudança de estratégia de recuperação.
 
-Continuam pendentes as tarefas que dependem da configuração pública e das informações do cliente: Elastic IP, CloudFront/HTTPS, URL final, conta administrativa definitiva, SMTP e alertas de custo. Backup externo ficou para uma fase futura do cliente.
+Em 28/07/2026 foram concluídos o Elastic IP, CloudFront/HTTPS, URL final,
+restrição da origem, atualização do ambiente, reboot controlado e criação do
+primeiro administrador. Continuam pendentes SMTP, alertas de custo, importação
+da equipa, UAT e entrega. Backup externo ficou para uma fase futura do cliente.
+
+### Publicação e validação realizadas em 28/07/2026
+
+- endereço público `https://d132v9yqr6w7bb.cloudfront.net`;
+- certificado TLS padrão do CloudFront;
+- behaviors separados para `/api/*`, `/assets/*` e SPA default;
+- API sem cache e assets versionados com cache otimizado;
+- custom origin header `X-Origin-Verify`, sem registrar o valor;
+- inbound HTTP da EC2 restrito à managed prefix list
+  `com.amazonaws.global.cloudfront.origin-facing`;
+- acesso direto à origem bloqueado;
+- primeiro administrador criado por shell protegido e login validado;
+- reboot controlado aprovado: Nginx e MongoDB ativos, PM2 online, frontend 200,
+  health `ok` e readiness `ready`;
+- permissão da pasta da release corrigida para `0755`; o script de deploy
+  versionado já contém essa garantia para releases futuras.
 
 ## 6. Organização no servidor
 
@@ -565,11 +590,12 @@ Secrets, passwords e códigos MFA não entram no runbook versionado.
 
 ### Recuperação
 
-- backup diário executado;
-- alerta de falha testado;
-- restore drill concluído e documentado;
 - rollback da aplicação testado;
 - cliente recebe runbook e formação.
+- ausência temporária de backup externo comunicada e aceite para este
+  lançamento;
+- backup, alerta de falha e restore drill permanecem critérios da futura fase
+  de backup do cliente.
 
 ## 20. Fora do escopo desta fase
 
@@ -603,14 +629,14 @@ Secrets, passwords e códigos MFA não entram no runbook versionado.
 1. preparar configuração production e validações de ambiente;
 2. criar scripts de build, deploy, rollback e health check;
 3. preparar Nginx e PM2;
-4. preparar backup/restore local testável;
+4. manter o runbook de backup/restore preparado para a futura fase do cliente;
 5. cliente cria e protege a conta AWS;
 6. criar IAM, budget, tags e recursos base;
-7. criar EC2, EBS, S3, CloudFront e monitorização;
+7. criar EC2, EBS, CloudFront e monitorização; S3 fica para a fase futura;
 8. instalar runtime e MongoDB;
 9. executar primeiro deploy sem dados reais;
 10. validar HTTPS, sessão, cache e segurança;
-11. executar restore drill;
+11. executar restore drill somente na futura fase de backup;
 12. configurar/testar SMTP com destinatário controlado;
 13. importar equipa e criar utilizadores reais;
 14. UAT com gestor;
@@ -620,7 +646,11 @@ Secrets, passwords e códigos MFA não entram no runbook versionado.
 
 ## 23. Entrega esperada
 
-Ao final da Fase 07, o cliente terá um sistema acessível por HTTPS no computador e telemóvel, dentro da própria conta AWS, com deployment reproduzível, dados persistentes, backups recuperáveis, custos monitorizados, envio manual configurado e documentação suficiente para operação e suporte.
+Ao final desta entrega da Fase 07, o cliente terá um sistema acessível por HTTPS
+no computador e telemóvel, dentro da própria conta AWS, com deployment
+reproduzível, dados persistentes, custos monitorizados, envio manual configurado
+e documentação suficiente para operação e suporte. Backup recuperável será
+entregue na futura fase específica do cliente.
 
 ## 24. Preparação local implementada em 21/07/2026
 
@@ -661,4 +691,6 @@ Esta etapa não criou recursos nem modificou uma conta AWS. Foram preparados e v
 
 ### Próximo gate
 
-Antes de qualquer criação na AWS, confirmar conta/MFA/IAM, orçamento, tamanho EC2, modelo de origem CloudFront, S3, retenção e fornecedor SMTP. Depois será possível provisionar a infraestrutura e executar o primeiro deploy sem dados reais.
+Configurar alertas de custo e SMTP com credenciais reais, executar UAT em
+desktop/tablet/mobile, importar a equipa aprovada e concluir formação/go-live.
+S3, retenção, timer e restore drill permanecem na futura fase de backup.

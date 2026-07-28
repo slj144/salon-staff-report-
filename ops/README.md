@@ -24,11 +24,19 @@ For the exact current state and ordered continuation plan, start with `../NEXT_S
 - Persistent report and email-preview data: `/var/lib/method-attendance`.
 - Service: `method-attendance-api` managed by PM2 and configured to start after reboot.
 - Origin protection: direct requests are denied unless the CloudFront origin verification header is present.
+- Public entry point: `https://d132v9yqr6w7bb.cloudfront.net`.
+- Branding: official Method monogram published as browser favicon, Apple
+  touch icon and installable application icons.
+- CloudFront behaviours: uncached `/api/*`, optimized `/assets/*`, and an
+  uncached SPA default behaviour.
+- Network origin protection: inbound HTTP is restricted to the AWS-managed
+  CloudFront origin-facing prefix list; SSH remains restricted to the approved
+  administrator IP.
 
-The server contains no real staff data and no production administrator account
-yet. Elastic IP, CloudFront HTTPS, the final public URL, real SMTP credentials
-and billing alerts remain pending. Automated backup and restore testing were
-explicitly deferred to a future client phase on 28 July 2026.
+The first production administrator was created through a protected shell and
+login was validated on 28 July 2026. Real SMTP credentials and billing alerts
+remain pending. Automated backup and restore testing were explicitly deferred
+to a future client phase on 28 July 2026.
 
 ### MongoDB kernel compatibility
 
@@ -96,7 +104,11 @@ On EC2, as the deployment user:
 ops/scripts/deploy-release.sh /absolute/path/to/method-attendance-<release>.tar.gz
 ```
 
-The script validates the archive, installs production backend dependencies, switches the `current` symlink, reloads PM2 and waits for MongoDB-aware readiness. If PM2/readiness fails and a previous release exists, it restores that release automatically.
+The script validates the archive, makes the release root traversable by the
+Nginx `www-data` user, installs production backend dependencies, switches the
+`current` symlink, reloads PM2 and waits for MongoDB-aware readiness. If
+PM2/readiness fails and a previous release exists, it restores that release
+automatically.
 
 It does not modify MongoDB data and does not delete older releases.
 

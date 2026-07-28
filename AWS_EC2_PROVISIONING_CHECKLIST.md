@@ -2,7 +2,7 @@
 
 > **Próximas tarefas:** a sequência detalhada de produção está em `NEXT_STEPS_PRODUCTION_HANDOFF.md`.
 
-**Status:** instância saudável e acesso administrativo via SSM confirmado
+**Status:** aplicação publicada por HTTPS, origem restrita e administrador inicial validado; custos, SMTP e UAT pendentes
 **Início:** 27/07/2026
 **Região planeada:** Europe (London), `eu-west-2`
 **Projeto:** Method Staff Attendance
@@ -15,7 +15,7 @@ Este documento acompanha a criação real da infraestrutura. Não deve conter ac
 - root protegido por MFA e não usado no trabalho diário;
 - acesso técnico individual, identificável e revogável;
 - nenhuma chave AWS entra no Git ou em mensagens;
-- budget criado antes de recursos com cobrança;
+- budget e alertas de custo devem ser concluídos antes do go-live;
 - cada recurso recebe tags do projeto;
 - dados reais só entram depois de HTTPS e UAT; backup e restore foram adiados
   para uma fase futura, com o risco de perda de dados comunicado ao cliente;
@@ -35,19 +35,23 @@ Este documento acompanha a criação real da infraestrutura. Não deve conter ac
 - [x] 9. Acessar por Systems Manager e preparar o host
 - [x] 10. Instalar Nginx, Node.js, PM2, MongoDB e ferramentas
 - [x] 11. Executar primeiro deploy sem dados reais
-- [ ] 12. Criar CloudFront e restringir a origem
+- [x] 12. Criar CloudFront e restringir a origem
 - [ ] 13. Testar HTTPS, sessão, cache e rollback
 - [ ] 14. Configurar SMTP com destinatário controlado
 - [ ] 15. UAT, importação real, atalhos, formação e go-live
 
-## Estado real do primeiro deploy — 27/07/2026
+## Estado real do deploy — atualizado em 28/07/2026
 
-O provisionamento do sistema operacional e o primeiro deploy da aplicação foram concluídos. Nginx, API, MongoDB, PM2, SSM e reinicialização automática foram validados.
+O provisionamento, a primeira publicação e a configuração de borda foram
+concluídos. Nginx, API, MongoDB, PM2, SSM, SSH, HTTPS pelo CloudFront e
+reinicialização automática foram validados.
 
-A publicação ainda não está concluída porque faltam Elastic IP,
-CloudFront/HTTPS, URL final, usuário administrativo definitivo, SMTP e alertas
-de custo. Backup externo e teste de restauração foram adiados para uma fase
-futura do cliente e não são gates deste lançamento.
+O Elastic IP está associado, a origem HTTP está limitada à managed prefix list
+oficial do CloudFront e o acesso direto à origem foi bloqueado. A URL final foi
+aplicada ao backend e o primeiro administrador foi criado por shell protegido,
+com login validado. Continuam pendentes alertas de custo, SMTP, teste explícito
+de rollback, UAT e entrega. Backup externo e teste de restauração foram adiados
+para uma fase futura do cliente e não são gates deste lançamento.
 
 ## Etapa atual — validação inicial
 
@@ -96,6 +100,14 @@ Confirmar sem registar segredos:
 - [x] acesso SSH de contingência validado como `ubuntu`;
 - [x] atalho local `ssh salon-prod` configurado com chave privada protegida;
 - [x] AWS CLI v2 instalado e acesso da instance role validado em 28/07/2026;
+- [x] Elastic IP associado e acesso SSH revalidado;
+- [x] distribuição CloudFront Free publicada com certificado HTTPS padrão AWS;
+- [x] comportamentos `/api/*`, `/assets/*` e padrão configurados;
+- [x] porta HTTP restrita à managed prefix list oficial do CloudFront;
+- [x] acesso HTTP direto à origem bloqueado;
+- [x] `FRONTEND_URL` atualizado para a URL final e PM2 reiniciado/salvo;
+- [x] administrador inicial criado com segurança e login validado;
+- [x] reboot controlado validou Nginx, MongoDB, PM2, frontend, API e SSH;
 - [ ] criar imediatamente AWS Budget e Cost Anomaly Detection.
 
 ## Observação de 27/07/2026 — lançamento concluído
@@ -104,7 +116,7 @@ Confirmar sem registar segredos:
 - IDs completos, IP público e segredos não foram registados neste documento;
 - a instância concluiu a inicialização e apresentou `3/3` verificações aprovadas;
 - o acesso administrativo pelo navegador foi validado através do SSM Session Manager, sem expor SSH;
-- o orçamento continua pendente e deve ser criado antes do deploy da aplicação;
+- o orçamento continua pendente e deve ser criado antes do go-live;
 - para este sistema simples foi adotado um único volume raiz criptografado, sem volume de dados separado nesta fase.
 
 ## Convenções dos recursos
@@ -130,11 +142,17 @@ method-attendance-<unique-suffix>-backup
 ## Decisões pendentes
 
 - orçamento mensal máximo;
-- `t3.small` inicial ou outra capacidade indicada pela conta;
-- Free plan ou Paid plan;
-- origem CloudFront pública restrita ou VPC Origin;
 - retenção final de backups/reports;
 - fornecedor SMTP e remetente verificado.
+
+## Decisões aplicadas em 28/07/2026
+
+- capacidade inicial `t3.small`;
+- plano CloudFront Free;
+- endereço HTTPS padrão `cloudfront.net`, sem domínio próprio nesta fase;
+- origem pública com Elastic IP, protegida por header secreto no Nginx e
+  restrita à managed prefix list do CloudFront;
+- backup e restore drill transferidos para a futura fase do cliente.
 
 ## Evidência de conclusão
 
