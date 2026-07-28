@@ -17,7 +17,8 @@ Este documento acompanha a criação real da infraestrutura. Não deve conter ac
 - nenhuma chave AWS entra no Git ou em mensagens;
 - budget criado antes de recursos com cobrança;
 - cada recurso recebe tags do projeto;
-- dados reais só entram depois de backup, restore drill e UAT;
+- dados reais só entram depois de HTTPS e UAT; backup e restore foram adiados
+  para uma fase futura, com o risco de perda de dados comunicado ao cliente;
 - nenhum envio real de email ocorre sem teste controlado e confirmação manual.
 
 ## Estado das etapas
@@ -30,12 +31,12 @@ Este documento acompanha a criação real da infraestrutura. Não deve conter ac
 - [x] 5. Lançar EC2 Ubuntu em `eu-west-2`
 - [x] 6. Ativar termination protection e IMDSv2
 - [x] 7. Criar volume raiz EBS criptografado
-- [ ] 8. Criar bucket S3 privado e policy mínima
+- [ ] 8. Criar bucket S3 privado e policy mínima — fase futura do cliente
 - [x] 9. Acessar por Systems Manager e preparar o host
 - [x] 10. Instalar Nginx, Node.js, PM2, MongoDB e ferramentas
 - [x] 11. Executar primeiro deploy sem dados reais
 - [ ] 12. Criar CloudFront e restringir a origem
-- [ ] 13. Testar HTTPS, sessão, cache, backup, restore e rollback
+- [ ] 13. Testar HTTPS, sessão, cache e rollback
 - [ ] 14. Configurar SMTP com destinatário controlado
 - [ ] 15. UAT, importação real, atalhos, formação e go-live
 
@@ -43,7 +44,10 @@ Este documento acompanha a criação real da infraestrutura. Não deve conter ac
 
 O provisionamento do sistema operacional e o primeiro deploy da aplicação foram concluídos. Nginx, API, MongoDB, PM2, SSM e reinicialização automática foram validados.
 
-A publicação ainda não está concluída porque faltam Elastic IP, CloudFront/HTTPS, URL final, usuário administrativo definitivo, SMTP, backup externo, teste de restauração e alertas de custo. Nenhum dado real deve ser inserido antes dessas validações.
+A publicação ainda não está concluída porque faltam Elastic IP,
+CloudFront/HTTPS, URL final, usuário administrativo definitivo, SMTP e alertas
+de custo. Backup externo e teste de restauração foram adiados para uma fase
+futura do cliente e não são gates deste lançamento.
 
 ## Etapa atual — validação inicial
 

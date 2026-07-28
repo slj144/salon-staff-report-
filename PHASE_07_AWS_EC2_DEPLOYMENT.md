@@ -9,6 +9,12 @@
 **Dependências:** fases 01–06 concluídas; dados reais, credenciais do administrador e do fornecedor de email ainda não recebidos
 **Objetivo:** publicar o sistema com segurança na conta AWS do cliente, sem exigir domínio próprio no lançamento e mantendo um caminho simples para adicioná-lo futuramente.
 
+> **Decisão posterior — 28/07/2026:** backup S3, timer e restore drill foram
+> adiados para uma fase futura do cliente. As secções de backup deste documento
+> permanecem como desenho/runbook futuro, mas não bloqueiam o lançamento atual.
+> Até serem implementadas, o cliente deve ser informado do risco de perda de
+> dados e o sistema não deve ser apresentado como possuindo recuperação externa.
+
 ## 1. Decisões confirmadas
 
 - a infraestrutura será criada na conta AWS do próprio cliente;
@@ -199,7 +205,7 @@ Durante a instalação foi identificada uma incompatibilidade conhecida entre a 
 
 Para este primeiro deploy, ainda sem dados reais, foi utilizado um único volume raiz criptografado de 30 GiB. Essa decisão mantém a infraestrutura simples e econômica. A necessidade de separar os dados em outro volume deverá ser reavaliada antes de crescimento relevante da base ou de uma mudança de estratégia de recuperação.
 
-Continuam pendentes as tarefas que dependem da configuração pública e das informações do cliente: Elastic IP, CloudFront/HTTPS, URL final, conta administrativa definitiva, SMTP, backup externo e alertas de custo.
+Continuam pendentes as tarefas que dependem da configuração pública e das informações do cliente: Elastic IP, CloudFront/HTTPS, URL final, conta administrativa definitiva, SMTP e alertas de custo. Backup externo ficou para uma fase futura do cliente.
 
 ## 6. Organização no servidor
 

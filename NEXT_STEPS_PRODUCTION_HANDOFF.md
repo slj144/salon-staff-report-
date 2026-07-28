@@ -108,11 +108,15 @@ A chave SSH deve continuar fora do repositório, com permissão local `400`.
 
 ### 2.3 Dados reais
 
-Não importar funcionários ou presenças reais antes de:
+Decisão de 28/07/2026: backup externo, restore drill e timer diário foram
+adiados pelo responsável do projeto para uma fase futura do cliente. Eles não
+bloqueiam mais este lançamento.
 
-- o backup externo estar funcionando;
-- um restore drill ter sido concluído;
-- o acesso HTTPS definitivo estar validado.
+Antes de inserir dados reais, o acesso HTTPS definitivo ainda deve estar
+validado. O cliente deve ser informado de que, até a fase de backup ser
+implementada, uma falha do volume/instância ou erro operacional pode causar
+perda parcial ou total dos dados. Não apresentar este lançamento como tendo
+backup externo ou recuperação testada.
 
 ### 2.4 Envio de email
 
@@ -150,7 +154,7 @@ Obter do cliente ou definir antes do go-live:
 - URL final entregue ao cliente;
 - lista final de funcionários;
 - confirmação dos códigos de presença;
-- política de retenção de relatórios e backups.
+- política de retenção de relatórios e backups, somente na futura fase de backup.
 
 Não registrar senhas neste documento.
 
@@ -218,7 +222,10 @@ O IP público atual pode mudar após stop/start. Antes de configurar origem, URL
 
 Atenção: Elastic IP desalocado ou não associado pode gerar cobrança.
 
-### Etapa 4 — Criar backup externo no S3
+### Etapa 4 — Backup externo no S3 — adiada
+
+**Não executar neste lançamento.** Esta etapa foi transferida para uma fase
+futura do cliente e não bloqueia CloudFront, configuração final ou UAT.
 
 Criar um bucket privado na região adequada, com:
 
@@ -258,7 +265,10 @@ systemctl list-timers --all | grep method-attendance
 
 O horário planejado é 02:30 UTC.
 
-### Etapa 5 — Executar backup e teste de restauração
+### Etapa 5 — Backup e teste de restauração — adiados
+
+**Não executar neste lançamento.** Manter estas instruções como runbook para a
+fase futura.
 
 Primeiro executar um backup manual e confirmar que o objeto foi enviado ao S3.
 
@@ -516,15 +526,11 @@ Fluxo recomendado:
 
 Se a validação falhar, usar rollback em vez de corrigir diretamente arquivos aleatórios dentro do release.
 
-## 7. Checklist de conclusão
+## 7. Checklist de conclusão deste lançamento
 
 - [x] Estado atual do host revalidado em 28/07/2026
 - [ ] Alertas de custos configurados
 - [ ] Elastic IP associado
-- [ ] Bucket S3 privado criado
-- [ ] Backup manual concluído
-- [ ] Restore drill concluído
-- [ ] Timer diário de backup ativo
 - [ ] CloudFront e HTTPS funcionando
 - [ ] Origem protegida
 - [ ] URL final aplicada ao backend
@@ -537,6 +543,13 @@ Se a validação falhar, usar rollback em vez de corrigir diretamente arquivos a
 - [ ] Treinamento realizado
 - [ ] Início dos 30 dias de suporte registrado
 - [ ] Documentação final entregue
+
+### Fase futura de backup do cliente
+
+- [ ] Bucket S3 privado criado
+- [ ] Backup manual concluído
+- [ ] Restore drill concluído
+- [ ] Timer diário de backup ativo
 
 ## 8. Texto para iniciar uma nova conversa
 

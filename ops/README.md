@@ -25,7 +25,10 @@ For the exact current state and ordered continuation plan, start with `../NEXT_S
 - Service: `method-attendance-api` managed by PM2 and configured to start after reboot.
 - Origin protection: direct requests are denied unless the CloudFront origin verification header is present.
 
-The server contains no real staff data and no production administrator account yet. Elastic IP, CloudFront HTTPS, the final public URL, real SMTP credentials, automated backups and billing alerts remain pending.
+The server contains no real staff data and no production administrator account
+yet. Elastic IP, CloudFront HTTPS, the final public URL, real SMTP credentials
+and billing alerts remain pending. Automated backup and restore testing were
+explicitly deferred to a future client phase on 28 July 2026.
 
 ### MongoDB kernel compatibility
 
@@ -150,13 +153,16 @@ It verifies the downloaded checksum before using `mongorestore`. Deleting the is
 - client owns account, card and root MFA;
 - technical access is individual and revocable;
 - budget/anomaly alerts are active;
-- production env and backup env contain no placeholders;
+- production application env contains no placeholders;
 - MongoDB authentication is enabled and port 27017 is closed;
 - CloudFront behaviour validation passes;
-- manual backup and isolated restore drill pass;
 - rollback to a prior application release passes;
 - SMTP test uses a controlled recipient and still requires final user confirmation;
 - desktop/mobile UAT is signed off.
+
+Backup remains strongly recommended, but is a documented future phase rather
+than a gate for this launch. Until it exists, the client must be informed that
+external recovery is unavailable.
 
 ## Create the first administrator
 
