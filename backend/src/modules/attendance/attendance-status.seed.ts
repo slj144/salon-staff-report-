@@ -16,6 +16,7 @@ const statuses = [
   { code: 'ML', label: 'Maternity leave', description: 'Maternity leave.', weights: zero },
   { code: 'AS', label: 'Working at another salon', description: 'Worked at another salon.', weights: { ...zero, worked: 1 } },
   { code: 'FS', label: 'Future starter', description: 'Not yet started employment.', weights: zero },
+  { code: 'BH', label: 'Bank holiday', description: 'Statutory bank holiday.', weights: { ...zero, holiday: 1 } },
 ];
 
 export async function ensureAttendanceStatuses(): Promise<void> {
