@@ -60,16 +60,24 @@ temporary_link="$app_root/.current-$release_id"
 ln -s "$release_dir" "$temporary_link"
 mv -Tf "$temporary_link" "$current_link"
 
+start_application() {
+  # PM2 reload can retain the old absolute script/cwd across release switches.
+  if pm2 describe method-attendance-api >/dev/null 2>&1; then
+    pm2 delete method-attendance-api || return 1
+  fi
+  METHOD_ENV_FILE="$env_file" pm2 start "$current_link/ops/pm2/ecosystem.config.cjs" --update-env
+}
+
 rollback_application() {
   if [[ -n "$previous_target" ]] && [[ -d "$previous_target" ]]; then
     rollback_link="$app_root/.rollback-$release_id"
     ln -s "$previous_target" "$rollback_link"
     mv -Tf "$rollback_link" "$current_link"
-    METHOD_ENV_FILE="$env_file" pm2 startOrReload "$current_link/ops/pm2/ecosystem.config.cjs" --update-env >/dev/null 2>&1 || true
+    start_application >/dev/null 2>&1 || true
   fi
 }
 
-if ! METHOD_ENV_FILE="$env_file" pm2 startOrReload "$current_link/ops/pm2/ecosystem.config.cjs" --update-env; then
+if ! start_application; then
   rollback_application
   echo "PM2 could not start the new release; previous release restored." >&2
   exit 1

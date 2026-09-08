@@ -23,7 +23,11 @@ temporary_link="$app_root/.rollback-$release_id"
 ln -s "$release_dir" "$temporary_link"
 mv -Tf "$temporary_link" "$current_link"
 
-METHOD_ENV_FILE="$env_file" pm2 startOrReload "$current_link/ops/pm2/ecosystem.config.cjs" --update-env
+# Recreate the process so PM2 uses this release's absolute script and cwd.
+if pm2 describe method-attendance-api >/dev/null 2>&1; then
+  pm2 delete method-attendance-api
+fi
+METHOD_ENV_FILE="$env_file" pm2 start "$current_link/ops/pm2/ecosystem.config.cjs" --update-env
 "$current_link/ops/scripts/health-check.sh"
 pm2 save
 
